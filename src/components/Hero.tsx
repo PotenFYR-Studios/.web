@@ -157,8 +157,8 @@ export default function Hero() {
                 <Zap size={18} />
               </div>
               <div>
-                <div className="text-sm font-semibold text-white">PR-Native Security</div>
-                <div className="text-xs text-slate-400">APICordon Automated</div>
+                <div className="text-sm font-semibold text-white">Agent & Host Security</div>
+                <div className="text-xs text-slate-400">VigilFYR · FYRwall</div>
               </div>
             </div>
           </motion.div>

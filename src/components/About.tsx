@@ -9,7 +9,7 @@ import { TextAnimate } from './ui/TextAnimate';
 const capabilities = [
   { label: 'Universal Container Eggs', icon: Server, desc: 'Pterodactyl, Pelican, Feather Panel images' },
   { label: 'Fabric & Spigot Frameworks', icon: Layers, desc: 'Session auth, game stats APIs, curses' },
-  { label: 'PR-Native API Security', icon: Shield, desc: 'APICordon automated contract audits' },
+  { label: 'Security & Infra Tooling', icon: Shield, desc: 'Agent guard-rails, firewall GUIs, config audits' },
   { label: 'Discord Systems & Bots', icon: Workflow, desc: 'Moderation pipelines, ticketing, integrations' },
 ];
 

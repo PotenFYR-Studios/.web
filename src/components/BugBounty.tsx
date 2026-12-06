@@ -146,9 +146,20 @@ export const BugBounty: React.FC = () => {
                     {/* Card Header: Avatar, Name, Handle, and Severity Badge */}
                     <div className="flex items-start justify-between gap-4 mb-5">
                       <div className="flex items-center gap-3.5">
-                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-500/20 via-blue-500/20 to-purple-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-300 font-black text-xl shadow-[0_0_20px_rgba(6,182,212,0.25)]">
-                          {researcher.name.charAt(0)}
-                        </div>
+                        {researcher.avatar ? (
+                          <img
+                            src={researcher.avatar}
+                            alt={`${researcher.name} doodle avatar`}
+                            width={56}
+                            height={56}
+                            loading="lazy"
+                            className="w-14 h-14 rounded-2xl border border-cyan-500/40 bg-slate-800 object-cover shadow-[0_0_20px_rgba(6,182,212,0.25)]"
+                          />
+                        ) : (
+                          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-500/20 via-blue-500/20 to-purple-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-300 font-black text-xl shadow-[0_0_20px_rgba(6,182,212,0.25)]">
+                            {researcher.name.charAt(0)}
+                          </div>
+                        )}
                         <div>
                           <h3 className="text-lg font-extrabold text-white tracking-tight group-hover:text-cyan-300 transition-colors flex items-center gap-2">
                             <span>{researcher.name}</span>
@@ -218,7 +229,7 @@ export const BugBounty: React.FC = () => {
               <span>Submit a Vulnerability Report</span>
             </h3>
             <p className="text-sm text-slate-400 leading-relaxed">
-              Discovered an issue in AuthCore, Statfyr, APICordon, universal container eggs, or our platforms? Email our desk at <span className="text-cyan-300 font-mono">support@potenfyr.in</span> with a reproducible PoC. Valid and worthy findings will be inducted into the Hall of Fame.
+              Discovered an issue in AuthCore, Statfyr, VigilFYR, FYRwall, universal container eggs, or our platforms? Email our desk at <span className="text-cyan-300 font-mono">support@potenfyr.in</span> with a reproducible PoC. Valid and worthy findings will be inducted into the Hall of Fame.
             </p>
             <p className="text-xs font-mono text-amber-400/90">
               * Reminder: Non-monetary program. Recognition awarded when deemed worthy.

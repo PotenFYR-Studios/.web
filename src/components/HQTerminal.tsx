@@ -106,7 +106,7 @@ export const HQTerminal: React.FC = () => {
             <p>• Node: PotenFYR-Primary (Vite + React 18 + Bun)</p>
             <p>• Public Repositories: {snapshot.repos.length} active</p>
             <p>• Modrinth Downloads: {snapshot.totalDownloads.toLocaleString()}+ verified</p>
-            <p>• Security Layer: APICordon PR-Native Active</p>
+            <p>• Security Layer: VigilFYR agent guard-rails active</p>
             <p>• Uptime: 99.99% across ecosystem nodes</p>
           </div>
         );
