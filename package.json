@@ -13,7 +13,9 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
-    "og:image": "bun scripts/og/build-og.mjs"
+    "og:image": "bun scripts/og/build-og.mjs",
+    "check:links": "bun run scripts/check-links.ts",
+    "avatars": "bun run scripts/doodles/generate-avatars.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",

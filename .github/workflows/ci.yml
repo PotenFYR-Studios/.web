@@ -1,0 +1,38 @@
+name: CI
+
+# Pull-request gate: the same checks deploy.yml runs, without publishing.
+# Uses the committed src/data/syncedData.json, so it needs no network sync.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Build (no network sync)
+        run: bunx vite build && bun scripts/prerender.ts
+
+      - name: Check links in the built site
+        run: bun run check:links

@@ -1,0 +1,20 @@
+version: 2
+updates:
+  # bun ecosystem so bun.lock is updated together with package.json
+  # (an npm entry leaves bun.lock stale and `bun install --frozen-lockfile` fails).
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
