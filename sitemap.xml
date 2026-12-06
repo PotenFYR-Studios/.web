@@ -4,10 +4,8 @@
         xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
         http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
   <!-- Single-page site: potenfyr.in/ is the only server-visible URL. Project
-       documentation lives on its own domains (authcore.potenfyr.in,
-       apicordon.docs.potenfyr.in, botlists.docs.potenfyr.in, fyrwall.docs.potenfyr.in,
-       nest.potenfyr.in) and ships its own sitemap. Sitemap URLs must share the
-       host of this file, so cross-host and undeployed domains are excluded. -->
+       documentation lives on docs.potenfyr.in, which ships its own sitemap.
+       Sitemap URLs must share the host of this file, so other hosts are excluded. -->
   <url>
     <loc>https://potenfyr.in/</loc>
     <lastmod>2026-12-06</lastmod>
