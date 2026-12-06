@@ -2,18 +2,28 @@ import React from 'react';
 import { RefreshCw, Radio, Star, Download, GitBranch } from 'lucide-react';
 import { useGitHubSync } from '../lib/githubSync';
 
+// A shared 15 s clock read through useSyncExternalStore: render stays pure
+// (no Date.now() in render) and the "x m ago" label keeps moving.
+let clockNow = Date.now();
+const subscribeClock = (onChange: () => void) => {
+  const id = setInterval(() => { clockNow = Date.now(); onChange(); }, 15_000);
+  return () => clearInterval(id);
+};
+const useNow = () => React.useSyncExternalStore(subscribeClock, () => clockNow, () => null);
+
 
 export const HQTelemetry: React.FC = () => {
   const { snapshot, isSyncing, lastSyncStatus, refreshSync } = useGitHubSync();
 
+  const now = useNow();
   const timeAgo = React.useMemo(() => {
-    if (!snapshot.lastSyncedAt) return 'recently';
-    const diffSec = Math.floor((Date.now() - new Date(snapshot.lastSyncedAt).getTime()) / 1000);
+    if (!snapshot.lastSyncedAt || now === null) return 'recently';
+    const diffSec = Math.max(0, Math.floor((now - new Date(snapshot.lastSyncedAt).getTime()) / 1000));
     if (diffSec < 60) return `${diffSec}s ago`;
     const diffMin = Math.floor(diffSec / 60);
     if (diffMin < 60) return `${diffMin}m ago`;
     return `${Math.floor(diffMin / 60)}h ago`;
-  }, [snapshot.lastSyncedAt]);
+  }, [snapshot.lastSyncedAt, now]);
 
   return (
     <div className="w-full bg-slate-950/80 border-y border-white/[0.08] backdrop-blur-xl relative z-20">

@@ -6,12 +6,19 @@ export interface MeteorsProps {
   className?: string;
 }
 
+// Deterministic per-index "random" in [0, 1): render stays pure, and the
+// prerendered HTML matches the client's first render.
+const rand = (i: number, salt: number) => {
+  const x = Math.sin(i * 12.9898 + salt * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+};
+
 export const Meteors: React.FC<MeteorsProps> = ({ number = 20, className }) => {
   const meteors = useMemo(() => {
-    return Array.from({ length: number }).map(() => ({
-      left: Math.floor(Math.random() * 800 - 400) + 'px',
-      animationDelay: (Math.random() * (0.8 - 0.2) + 0.2).toFixed(2) + 's',
-      animationDuration: Math.floor(Math.random() * (10 - 2) + 2) + 's',
+    return Array.from({ length: number }).map((_, i) => ({
+      left: Math.floor(rand(i, 1) * 800 - 400) + 'px',
+      animationDelay: (rand(i, 2) * (0.8 - 0.2) + 0.2).toFixed(2) + 's',
+      animationDuration: Math.floor(rand(i, 3) * (10 - 2) + 2) + 's',
     }));
   }, [number]);
 

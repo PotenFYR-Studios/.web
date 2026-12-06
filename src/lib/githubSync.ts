@@ -323,7 +323,10 @@ export function useGitHubSync() {
   }, [snapshot.repos, triggerNotification]);
 
   useEffect(() => {
-    fetchLive(false);
+    // First sync starts on the next tick, not synchronously inside the effect:
+    // fetchLive sets state before its first await, which would re-render
+    // during the commit that mounted us.
+    const firstSync = setTimeout(() => fetchLive(false), 0);
 
     const intervalId = setInterval(() => {
       fetchLive(false);
@@ -343,6 +346,7 @@ export function useGitHubSync() {
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
+      clearTimeout(firstSync);
       clearInterval(intervalId);
       window.removeEventListener('focus', handleFocus);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
