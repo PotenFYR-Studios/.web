@@ -235,3 +235,14 @@ test('versions stay within the verified project and keep slash branch names', as
   ]}]));
   expect(data[0].versions).toEqual(versions);
 });
+
+test('version cards use branch assets and website copy only', async () => {
+  const repos = await fetchPublicRepos(async () => Response.json([repo('demo')]));
+  const slug = 'demo--ref-123456789abc';
+  const cover = '/showcase/' + slug + '/assets/new.png?v=123456789abc';
+  const [item] = await withDocs(repos, async () => Response.json([{repo:repos[0].url,slug:'demo',pages:1,
+    versions:[{name:'release/v2', slug, website:{summary:'Studio', tags:['v2']}, github:{summary:'Profile'},
+      cover, logo:'/showcase/demo/assets/logo.png'}]}]));
+  expect(item.versions?.[0]).toMatchObject({description:'Studio', tags:['v2'], preview:'https://docs.potenfyr.in'+cover});
+  expect(item.versions?.[0].logo).toBeUndefined();
+});

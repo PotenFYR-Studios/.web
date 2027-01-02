@@ -197,13 +197,21 @@ export default function Projects() {
         {/* Projects Grid */}
         <motion.div layout="position" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <AnimatePresence key={snapshot.lastSyncedAt} mode="popLayout">
-            {filteredProjects.map((project) => {
-              const isFeatured = project.isFlagship ?? false;
+            {filteredProjects.map((base) => {
+              const versions = base.versions ?? [];
+              const version = versions.find(v => v.slug === branches[base.name]) ?? versions[0];
+              const project = {
+                ...base,
+                description: version?.description ?? base.description,
+                category: version?.category ?? base.category,
+                tags: version?.tags ?? base.tags,
+                logo: version?.logo ?? base.logo,
+                preview: version?.preview ?? base.preview,
+              };
+              const isFeatured = version?.featured ?? project.isFlagship ?? false;
               const isMaintenance = project.isMaintenance ?? false;
               const isAutoDiscovered = project.isAutoDiscovered ?? false;
               const isUpcoming = project.isUpcoming ?? false;
-              const versions = project.versions ?? [];
-              const version = versions.find(v => v.slug === branches[project.name]) ?? versions[0];
               const guide = version && project.docsUrl ? new URL('/repo/' + version.slug + '/', project.docsUrl).href : project.docsUrl;
               const source = version && project.github ? project.github + '/tree/' + version.name.split('/').map(encodeURIComponent).join('/') : project.github;
 

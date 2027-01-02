@@ -17,7 +17,7 @@ export interface SyncedRepo {
   docsUrl?: string;
   preview?: string;
   logo?: string;
-  versions?: {name: string; slug: string}[];
+  versions?: {name: string; slug: string; description?: string; category?: string; tags?: string[]; featured?: boolean; logo?: string; preview?: string}[];
   featured?: boolean;
   isPrivate?: boolean;
   modrinthDownloads?: number;
@@ -200,15 +200,28 @@ export async function withDocs(repos: SyncedRepo[], request = fetch): Promise<Sy
       const slug = repo.name.toLowerCase().replace(/^\./, '').replace(/-studios$/, '');
       if (!row || row.slug !== slug || !/^[a-z0-9_-][a-z0-9_.-]*$/.test(slug)) return repo;
       const { summary, category, tags, featured } = { ...row, ...row.website };
-      const prefix = `/showcase/${slug}/assets/`;
-      const logo = typeof row.logo === 'string' && row.logo.startsWith(prefix)
-        && /^[a-z0-9_-]+\.png(?:\?v=[a-f0-9]{12})?$/.test(row.logo.slice(prefix.length))
-        ? docs + row.logo : undefined;
-      const versions = Array.isArray(row.versions) ? row.versions.flatMap((v: {name?:unknown;slug?:unknown}) => {
+      function asset(key: string, value: unknown) {
+        const prefix = `/showcase/${key}/assets/`;
+        return typeof value === 'string' && value.startsWith(prefix)
+          && /^[a-z0-9_-]+\.png(?:\?v=[a-f0-9]{12})?$/.test(value.slice(prefix.length))
+          ? docs + value : undefined;
+      }
+      const logo = asset(slug, row.logo);
+      const versions = Array.isArray(row.versions) ? row.versions.flatMap((v: Record<string, unknown>) => {
         if (!v || typeof v.name !== 'string' || !v.name || v.name.split('/').some(part => !part || /^\.+$/.test(part))) return [];
         if (typeof v.slug !== 'string' || !(v.slug === slug ||
             (v.slug.startsWith(slug + '--ref-') && /^[a-f0-9]{12}$/.test(v.slug.slice(slug.length + 6))))) return [];
-        return [{ name: v.name, slug: v.slug }];
+        const card = v.website && typeof v.website === 'object' ? v.website as Record<string, unknown> : {};
+        const copy = card.summary ?? v.summary;
+        const group = card.category ?? v.category;
+        return [{
+          name: v.name, slug: v.slug,
+          description: typeof copy === 'string' && copy.trim() && copy.length <= 500 ? copy : undefined,
+          category: typeof group === 'string' && ['Hosting Eggs', 'Minecraft Tooling', 'Security & APIs', 'Discord & Web'].includes(group) ? group : undefined,
+          tags: Array.isArray(card.tags) ? card.tags.filter(t => typeof t === 'string' && t.length <= 28).slice(0, 5) : undefined,
+          featured: typeof card.featured === 'boolean' ? card.featured : undefined,
+          logo: asset(v.slug, v.logo), preview: asset(v.slug, v.cover),
+        }];
       }) : [];
       const extra = Array.isArray(tags) ? tags.filter(t => typeof t === 'string' && t.length <= 28).slice(0, 5) : [];
       return {
@@ -219,7 +232,7 @@ export async function withDocs(repos: SyncedRepo[], request = fetch): Promise<Sy
         featured: typeof featured === 'boolean' ? featured : undefined,
         docsUrl: Number.isInteger(row.pages) && row.pages > 0 ? `${docs}/repo/${slug}/` : undefined,
         logo, versions,
-        preview: row.cover === `/showcase/${slug}/assets/preview.png` ? docs + row.cover : undefined,
+        preview: asset(slug, row.cover),
       };
     });
   } catch {
