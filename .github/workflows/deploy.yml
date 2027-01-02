@@ -4,8 +4,8 @@ on:
   push:
     branches: [master]
   schedule:
-    # Auto-sync every 6 hours to fetch newest repos, stars, and releases
-    - cron: '0 */6 * * *'
+    # Auto-sync twice an hour to refresh public projects and metrics
+    - cron: '15,45 * * * *'
   workflow_dispatch:
   # Lets other repos / the .github automation request a fresh sync & deploy:
   #   gh api repos/PotenFYR-Studios/.web/dispatches -f event_type=refresh-site
@@ -32,13 +32,11 @@ jobs:
         with:
           bun-version: latest
 
+      - name: Offline catalog tests
+        run: bun run test
+
       - name: Install Dependencies
         run: bun install --frozen-lockfile
-
-      - name: Auto-Sync Latest GitHub & Modrinth Metadata
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bun run sync:github
 
       - name: Verify TypeScript Types
         run: bun run typecheck

@@ -21,7 +21,7 @@ export default function Navbar() {
       className="fixed top-0 left-0 right-0 z-50 px-4 sm:px-8 py-3 transition-all duration-500"
     >
       <div
-        className={`max-w-6xl mx-auto rounded-full transition-all duration-500 px-4 sm:px-6 h-14 flex items-center justify-between ${
+        className={`max-w-6xl mx-auto rounded-2xl transition-all duration-500 px-4 sm:px-6 h-14 flex items-center justify-between ${
           scrolled
             ? 'bg-slate-950/85 backdrop-blur-2xl border border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.8)] shadow-cyan-950/20'
             : 'bg-slate-900/50 backdrop-blur-md border border-white/[0.08]'
@@ -29,8 +29,8 @@ export default function Navbar() {
       >
         {/* Brand Logo & Indicator */}
         <a href="#" className="flex items-center gap-2.5 group text-white font-bold tracking-tight text-base">
-          <div className="relative w-8 h-8 rounded-full bg-gradient-to-tr from-cyan-500/20 to-blue-500/20 border border-cyan-500/30 flex items-center justify-center overflow-hidden transition-all duration-500 group-hover:scale-105 group-hover:border-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.2)]">
-            <img src="./favicon.png" alt="PotenFYR Studios logo" className="w-full h-full object-contain p-[3px]" />
+          <div className="relative w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500/20 to-blue-500/20 border border-cyan-500/30 flex items-center justify-center overflow-hidden transition-all duration-500 group-hover:scale-105 group-hover:border-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.2)]">
+            <img src="./favicon.png" alt="PotenFYR Studios logo" className="w-full h-full object-contain" />
             <div className="absolute inset-0 bg-cyan-400/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-sm" />
           </div>
           <span className="font-semibold text-sm sm:text-base text-slate-100 group-hover:text-white transition-colors">
@@ -66,7 +66,7 @@ export default function Navbar() {
             className="inline-flex group relative items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-100 bg-white/[0.08] hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-400/40 rounded-full transition-all duration-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.2)]"
           >
             <Radio size={12} className="text-cyan-400 animate-pulse" />
-            <span className="hidden xs:inline">Comms</span>
+            <span className="hidden xs:inline">Community</span>
             <ArrowUpRight size={12} className="text-slate-400 group-hover:text-cyan-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </a>
 

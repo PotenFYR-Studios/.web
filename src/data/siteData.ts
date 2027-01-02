@@ -19,7 +19,6 @@ export interface Project {
   link?: string;
   github?: string;
   isMaintenance?: boolean;
-  isPrivate?: boolean;
   isFlagship?: boolean;
   stars?: number;
   downloads?: string | number;
@@ -79,136 +78,6 @@ export const contributors: Contributor[] = [
     role: 'Community Manager & Operations',
     imageUrl: '/avatars/opsiialpha.svg', // doodle, see scripts/doodles/generate-avatars.ts
     profileUrl: 'https://github.com/opsiialpha',
-  },
-];
-
-export const projects: Project[] = [
-  {
-    name: 'AuthCore',
-    description:
-      'Lightweight, server-side authentication and defense-in-depth framework for Fabric servers. Features session management, multi-factor auth, and anti-abuse safeguards.',
-    category: 'Minecraft Tooling',
-    link: 'https://modrinth.com/mod/authcore',
-    github: 'https://github.com/PotenFYR-Studios/AuthCore',
-    isFlagship: true,
-    modrinthSlug: 'authcore',
-    downloads: '2,000+',
-    tags: ['Fabric', 'Java', 'Modrinth', 'Security'],
-  },
-  {
-    name: 'Minecraft-Eggs',
-    description:
-      'Universal Minecraft egg ecosystem for Pterodactyl, Pelican, and Feather Panel. Supports Vanilla, Paper, Purpur, Fabric, Forge, NeoForge, Velocity, Bedrock, and all 18+ server types.',
-    category: 'Hosting Eggs',
-    github: 'https://github.com/PotenFYR-Studios/Minecraft-Eggs',
-    isFlagship: true,
-    tags: ['Pterodactyl', 'Pelican', 'Feather', 'Docker', 'Shell'],
-  },
-  {
-    name: 'Prog-Language-Eggs',
-    description:
-      'One egg, one image, every language. Production-grade hosting platform that compiles and runs 50+ programming languages inside your container across Pterodactyl, Pelican, Feather, Kubernetes, and Fly.io.',
-    category: 'Hosting Eggs',
-    github: 'https://github.com/PotenFYR-Studios/Prog-Language-Eggs',
-    isFlagship: true,
-    tags: ['50+ Languages', 'Multi-Arch', 'Docker', 'DevOps'],
-  },
-  {
-    name: 'Database-Eggs',
-    description:
-      'One egg. Every database. Every version. Multi-database container eggs for PostgreSQL, MariaDB, MongoDB, Redis, and more across game and app hosting panels.',
-    category: 'Hosting Eggs',
-    github: 'https://github.com/PotenFYR-Studios/Database-Eggs',
-    isFlagship: true,
-    tags: ['Databases', 'Pelican', 'Pterodactyl', 'Docker'],
-  },
-  {
-    name: 'Statfyr',
-    description:
-      'High-throughput REST API plugin for Minecraft exposing real-time player statistics, leaderboards, kill/death ratios, playtime, and analytics for web dashboards and bots.',
-    category: 'Minecraft Tooling',
-    link: 'https://modrinth.com/plugin/statfyr',
-    github: 'https://github.com/PotenFYR-Studios/statfyr',
-    modrinthSlug: 'statfyr',
-    tags: ['REST API', 'Paper', 'Spigot', 'Analytics'],
-  },
-  {
-    name: 'Pyrlune Discord Bot',
-    description:
-      'Multipurpose community management, ticket automation, and server entertainment bot built for active Discord communities.',
-    category: 'Discord & Bots',
-    link: 'https://top.gg/bot/1470079725106888817',
-    isPrivate: true,
-    tags: ['Discord Bot', 'Automation', 'TypeScript', 'Active Service'],
-  },
-  {
-    name: 'ojaj (OneJumpAllJump)',
-    description:
-      'A synchronized, chaotic Spigot/Paper plugin where a single jump from any player causes every online player on the server to jump.',
-    category: 'Minecraft Tooling',
-    link: 'https://modrinth.com/plugin/onejumpalljump',
-    github: 'https://github.com/PotenFYR-Studios/ojaj',
-    modrinthSlug: 'onejumpalljump',
-    tags: ['Paper', 'Spigot', 'Fun', 'Modrinth'],
-  },
-  {
-    name: 'EchoingDeaths',
-    description:
-      'Minecraft plugin adding immersive death-based curses and thematic debuffs to nearby players whenever a death event triggers.',
-    category: 'Minecraft Tooling',
-    link: 'https://modrinth.com/plugin/echoing-deaths',
-    github: 'https://github.com/PotenFYR-Studios/EchoingDeaths',
-    modrinthSlug: 'echoing-deaths',
-    tags: ['Paper', 'Spigot', 'Immersion'],
-  },
-  {
-    name: 'LootiFYR',
-    description:
-      'Deals distribution web platform streaming verified bargains from major e-commerce storefronts via WhatsApp, Telegram, and Web.',
-    category: 'Web & Distribution',
-    link: 'https://lootfyr.potenfyr.in/',
-    isPrivate: true,
-    tags: ['E-Commerce', 'Web App', 'Deals', 'Live Platform'],
-  },
-  {
-    name: 'potenfyr-nest',
-    description:
-      'Central mirror and catalog of every egg collection published by the studio, kept in sync automatically from the GitHub organization. Browse all multi eggs in one place.',
-    category: 'Hosting Eggs',
-    github: 'https://github.com/PotenFYR-Studios/potenfyr-nest',
-    tags: ['Egg Catalog', 'Pterodactyl', 'Auto-Sync', 'TypeScript'],
-  },
-  {
-    name: 'Shell-Eggs',
-    description:
-      'Host any shell, incoming, tunneled, reversed, encrypted, covert, web or debug, from one panel egg. Credentials are the only mandatory input; everything else is optional.',
-    category: 'Hosting Eggs',
-    github: 'https://github.com/PotenFYR-Studios/Shell-Eggs',
-    tags: ['Shell', 'Pterodactyl', 'Pelican', 'Docker'],
-  },
-  {
-    name: 'discord-botlists',
-    description:
-      'Universal multi-botlist SDK for Discord bots: post stats to 27 verified live lists, receive realtime vote webhooks, and parse every botlist API into one shape.',
-    category: 'Discord & Bots',
-    github: 'https://github.com/PotenFYR-Studios/discord-botlists',
-    tags: ['TypeScript', 'SDK', 'Botlists', 'Zero-Dependency'],
-  },
-  {
-    name: 'VigilFYR',
-    description:
-      'Local guard for AI coding agents: sits between your agent and your filesystem, blocking reads, writes, searches, and commands that touch sensitive areas.',
-    category: 'Security & APIs',
-    github: 'https://github.com/PotenFYR-Studios/VigilFYR',
-    tags: ['Rust', 'AI Agents', 'Filesystem Guard', 'DevSecOps'],
-  },
-  {
-    name: 'FYRwall',
-    description:
-      'Clean GUI over UFW and iptables for Linux administrators: no root web server, no shell interpolation, and every firewall mutation ships a restore point and rollback path.',
-    category: 'Security & APIs',
-    github: 'https://github.com/PotenFYR-Studios/FYRwall',
-    tags: ['Go', 'Firewall', 'UFW', 'Linux'],
   },
 ];
 
@@ -309,10 +178,10 @@ export const bountyResearchers: BountyResearcher[] = [
     name: 'Abhay Kumar',
     handle: 'abhay-kumar-ydv',
     role: 'Independent External Researcher',
-    targetProject: 'LootiFYR',
+    targetProject: 'PotenFYR Studios',
     rewardTier: 'Critical',
     findingsCount: 1,
-    highlight: 'Discovered and responsibly disclosed 1 critical security vulnerability in the LootiFYR platform, verified and patched by PotenFYR Studios.',
+    highlight: 'Recognized for responsible disclosure.',
     awardedDate: '2026',
     socials: {
       linkedin: 'https://www.linkedin.com/in/abhay-kumar-ydv',
@@ -324,10 +193,10 @@ export const bountyResearchers: BountyResearcher[] = [
     name: 'Pritam Kumar',
     handle: 'pritam-kumar-6a44a927b',
     role: 'Independent External Researcher',
-    targetProject: 'LootiFYR',
+    targetProject: 'PotenFYR Studios',
     rewardTier: 'Critical',
     findingsCount: 1,
-    highlight: 'Discovered and responsibly disclosed 1 critical security vulnerability in the LootiFYR platform, verified and patched by PotenFYR Studios.',
+    highlight: 'Recognized for responsible disclosure.',
     awardedDate: '2026',
     socials: {
       linkedin: 'https://www.linkedin.com/in/pritam-kumar-6a44a927b',
@@ -337,10 +206,11 @@ export const bountyResearchers: BountyResearcher[] = [
 
 export const navLinks = [
   { label: 'Projects', href: '#projects' },
+  { label: 'Docs', href: 'https://docs.potenfyr.in/' },
   { label: 'Anarchy', href: '#anarchy' },
   { label: 'Telemetry', href: '#telemetry' },
-  { label: 'Tech Matrix', href: '#tech-stack' },
-  { label: 'Capabilities', href: '#services' },
+  { label: 'Stack', href: '#tech-stack' },
+  { label: 'Services', href: '#services' },
   { label: 'Bug Bounty', href: '#bug-bounty' },
 ];
 

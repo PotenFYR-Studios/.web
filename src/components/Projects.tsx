@@ -1,24 +1,18 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useInView } from 'react-intersection-observer';
-import { Parallax } from 'react-scroll-parallax';
 import {
   ExternalLink,
   Github,
   Sparkles,
-  FolderGit2,
   AlertTriangle,
   Search,
   Star,
   Download,
   GitBranch,
-  Lock,
 } from 'lucide-react';
-import { projects as staticProjects } from '../data/siteData';
-import { useGitHubSync, categorizeRepo } from '../lib/githubSync';
+import { useGitHubSync, categorizeRepo, type SyncedRepo } from '../lib/githubSync';
 import { CardSpotlight } from './ui/CardSpotlight';
 import { BorderBeam } from './ui/BorderBeam';
-import { TextAnimate } from './ui/TextAnimate';
 import { IdeLinks } from './ui/IdeLinks';
 
 const CATEGORIES = [
@@ -37,11 +31,15 @@ interface DisplayProject {
   category: string;
   link?: string;
   github?: string;
+  docsUrl?: string;
+  preview?: string;
+  logo?: string;
+  versions?: SyncedRepo['versions'];
   isMaintenance?: boolean;
-  isPrivate?: boolean;
   isFlagship?: boolean;
   isAutoDiscovered?: boolean;
   isUpcoming?: boolean;
+  isArchived?: boolean;
   stars?: number;
   forks?: number;
   downloads?: string | number;
@@ -50,12 +48,8 @@ interface DisplayProject {
 }
 
 export default function Projects() {
-  const [ref, inView] = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  });
-
-  const { snapshot } = useGitHubSync();
+  const [branches, setBranches] = useState<Record<string,string>>({});
+  const { snapshot, isSyncing } = useGitHubSync();
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -66,31 +60,30 @@ export default function Projects() {
     const processedRepoNames = new Set<string>();
 
     // 1. Process curated projects
-    for (const p of staticProjects) {
-      const syncedRepo = snapshot.repos.find(
-        (r) =>
-          r.name.toLowerCase() === p.name.toLowerCase() ||
-          (p.github && p.github.toLowerCase().endsWith(r.name.toLowerCase()))
-      );
-
-      // Auto-prune safety: If a project links to an open-source PotenFYR repo that was deleted from GitHub, omit it
-      const isPotenFyrPublic = p.github?.toLowerCase().includes('github.com/potenfyr-studios/');
-      if (isPotenFyrPublic && !p.isPrivate && snapshot.repos.length > 0 && !syncedRepo) {
-        continue;
-      }
-
-      if (syncedRepo) {
-        processedRepoNames.add(syncedRepo.name.toLowerCase());
-      }
+    for (const p of __CATALOG_DEFAULTS__.projects) {
+      const syncedRepo = snapshot.repos.find((r) => r.url.toLowerCase() === p.github?.toLowerCase());
+      if (!syncedRepo) continue;
+      processedRepoNames.add(syncedRepo.name.toLowerCase());
 
       const modrinthInfo = p.modrinthSlug ? snapshot.modrinth[p.modrinthSlug] : undefined;
       const downloads = modrinthInfo ? `${modrinthInfo.downloads.toLocaleString()}+` : p.downloads;
-      const stars = syncedRepo ? syncedRepo.stars : p.stars ?? 0;
-      const forks = syncedRepo ? syncedRepo.forks : 0;
-      const language = syncedRepo?.language;
+      const stars = syncedRepo.stars;
+      const forks = syncedRepo.forks;
+      const language = syncedRepo.language;
 
       list.push({
         ...p,
+        name: syncedRepo.name,
+        docsUrl: syncedRepo.docsUrl,
+        preview: syncedRepo.preview,
+        logo: syncedRepo.logo,
+        versions: syncedRepo.versions,
+        isFlagship: syncedRepo.featured ?? p.isFlagship,
+        category: syncedRepo.category || p.category,
+        description: syncedRepo.description || p.description,
+        tags: [...new Set([...syncedRepo.topics, ...p.tags])],
+        isArchived: syncedRepo.isArchived,
+        link: syncedRepo.homepage || p.link,
         stars,
         forks,
         downloads,
@@ -112,7 +105,7 @@ export default function Projects() {
         descLower.includes('in development') ||
         descLower.includes('upcoming');
 
-      const category = categorizeRepo(repo);
+      const category = repo.category || categorizeRepo(repo);
       const tags = repo.topics.length > 0 ? repo.topics : [repo.language || 'Software'];
 
       list.push({
@@ -120,11 +113,17 @@ export default function Projects() {
         description: repo.description || 'Open-source project from PotenFYR Studios on GitHub.',
         category,
         github: repo.url,
+        docsUrl: repo.docsUrl,
+        preview: repo.preview,
+        logo: repo.logo,
+        versions: repo.versions,
+        isFlagship: repo.featured,
         link: repo.homepage || undefined,
         stars: repo.stars,
         forks: repo.forks,
         language: repo.language,
         isAutoDiscovered: true,
+        isArchived: repo.isArchived,
         isUpcoming,
         tags,
       });
@@ -156,51 +155,12 @@ export default function Projects() {
   }, [allProjects, activeCategory, searchQuery]);
 
   return (
-    <section id="projects" className="relative py-28 bg-slate-950 overflow-hidden">
-      
-      {/* Parallax Background Glow */}
-      <Parallax speed={-6} className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-cyan-600/10 rounded-full blur-[180px]" />
-        <div className="absolute bottom-10 left-1/4 w-[400px] h-[400px] bg-blue-600/10 rounded-full blur-[160px]" />
-        <div className="absolute inset-0 bg-grid-white opacity-20 mask-radial-gradient" />
-      </Parallax>
-
-      <div className="max-w-6xl mx-auto px-6 relative z-10">
-        
-        {/* Section Header */}
-        <div ref={ref} className="text-center max-w-2xl mx-auto mb-12">
-          <Parallax speed={-2}>
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6 }}
-              className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-semibold uppercase tracking-widest mb-4"
-            >
-              <FolderGit2 size={12} />
-              <span>Software Catalog</span>
-            </motion.div>
-
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.7, delay: 0.1 }}
-              className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight"
-            >
-              <TextAnimate text="What we're building & shipping." />
-            </motion.h2>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="mt-4 text-slate-400 text-base font-normal leading-relaxed"
-            >
-              Auto-synced with GitHub & Modrinth. Every public repository is covered here, and any new one the studio publishes registers automatically. Open any repo instantly in bolt.new, VS Code, or StackBlitz.
-            </motion.p>
-          </Parallax>
+    <section id="projects" className="relative scroll-mt-16 border-t border-white/10 bg-[#080d18] py-12">
+      <div className="max-w-6xl mx-auto px-6">
+        <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+          <h2 className="text-3xl font-semibold tracking-tight">Project directory</h2>
+          <a href="https://docs.potenfyr.in/" className="flex items-center gap-2 text-sm text-blue-300">All guides <ExternalLink size={14}/></a>
         </div>
-
-        {/* Filter Controls & Search Bar */}
         <div className="mb-10 flex flex-col sm:flex-row items-center justify-between gap-4">
           
           {/* Category Filter Chips */}
@@ -208,7 +168,7 @@ export default function Projects() {
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
-                onClick={() => setActiveCategory(cat)}
+                aria-pressed={activeCategory === cat} onClick={() => setActiveCategory(cat)}
                 className={`px-3.5 py-1.5 text-xs font-medium rounded-xl transition-all duration-300 ${
                   activeCategory === cat
                     ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
@@ -227,7 +187,7 @@ export default function Projects() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search catalog or tags..."
+              aria-label="Search projects" placeholder="Name or tag…"
               className="w-full pl-9 pr-4 py-2 text-xs bg-slate-900/80 border border-white/10 rounded-xl text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/50 transition-colors"
             />
           </div>
@@ -236,13 +196,16 @@ export default function Projects() {
 
         {/* Projects Grid */}
         <motion.div layout="position" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <AnimatePresence mode="popLayout">
+          <AnimatePresence key={snapshot.lastSyncedAt} mode="popLayout">
             {filteredProjects.map((project) => {
               const isFeatured = project.isFlagship ?? false;
               const isMaintenance = project.isMaintenance ?? false;
-              const isPrivate = project.isPrivate ?? false;
               const isAutoDiscovered = project.isAutoDiscovered ?? false;
               const isUpcoming = project.isUpcoming ?? false;
+              const versions = project.versions ?? [];
+              const version = versions.find(v => v.slug === branches[project.name]) ?? versions[0];
+              const guide = version && project.docsUrl ? new URL('/repo/' + version.slug + '/', project.docsUrl).href : project.docsUrl;
+              const source = version && project.github ? project.github + '/tree/' + version.name.split('/').map(encodeURIComponent).join('/') : project.github;
 
               return (
                 <motion.div
@@ -258,24 +221,25 @@ export default function Projects() {
                   }}
                   className="h-full"
                 >
-                  <CardSpotlight className="h-full p-7 flex flex-col justify-between group hover:border-cyan-500/40 transition-all duration-300">
+                  <CardSpotlight className="h-full p-5 flex flex-col justify-between group hover:border-cyan-500/40 transition-all duration-300">
                     {/* Magic UI Border Beam on Flagships */}
                     {isFeatured && !isMaintenance && (
                       <BorderBeam size={220} duration={10} colorFrom="#06b6d4" colorTo="#3b82f6" />
                     )}
 
                     <div>
+                      {project.preview && (
+                        <a className="mb-4 block overflow-hidden rounded-xl border border-white/10" href={guide || project.github}>
+                          <img src={project.preview} alt={project.name + ' walkthrough'} loading="lazy" className="aspect-[8/5] w-full object-contain" />
+                        </a>
+                      )}
                       {/* Header Pill & Status Badges */}
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                         <span className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-cyan-300 bg-cyan-950/80 border border-cyan-800/50 rounded-md">
                           {project.category}
                         </span>
                         
-                        {isPrivate ? (
-                          <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-purple-300 bg-purple-950/80 border border-purple-800/50 px-2.5 py-1 rounded-full">
-                            <Lock size={10} className="text-purple-400" /> Private Repo
-                          </span>
-                        ) : isMaintenance ? (
+                        {isMaintenance ? (
                           <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-400 bg-amber-950/80 border border-amber-800/50 px-2.5 py-1 rounded-full animate-pulse">
                             <AlertTriangle size={11} /> Maintenance
                           </span>
@@ -296,11 +260,15 @@ export default function Projects() {
 
                       {/* Project Title */}
                       <h3 className="text-xl font-extrabold text-white tracking-tight group-hover:text-cyan-300 transition-colors flex items-center justify-between">
-                        <span>{project.name}</span>
+                        <span className="flex min-w-0 items-center gap-3 break-all">
+                          {project.logo && <img key={project.logo} src={project.logo} alt="" width="36" height="36" loading="lazy" className="shrink-0 rounded-lg" onError={e => { e.currentTarget.hidden = true; }} />}
+                          {project.name}
+                        </span>
+                        {project.isArchived && <span className="text-xs text-amber-300">Archived</span>}
                       </h3>
 
                       {/* Project Description */}
-                      <p className="mt-3 text-sm text-slate-400 leading-relaxed font-normal">
+                      <p className="mt-3 break-words text-sm text-slate-400 leading-relaxed font-normal">
                         {project.description}
                       </p>
 
@@ -345,8 +313,16 @@ export default function Projects() {
                         )}
                       </div>
 
-                      {/* Action Buttons */}
-                      <div className="flex items-center gap-3">
+                      {version && <label className="mb-3 flex items-center gap-2 text-xs text-slate-300">
+                        <GitBranch size={15}/> Branch
+                        <select aria-label={project.name + ' branch'} className="min-w-0 max-w-full rounded-lg border border-white/10 bg-slate-900 px-2 py-1.5" value={version.slug}
+                          onChange={e=>setBranches({...branches,[project.name]:e.target.value})}>
+                          {versions.map(v=><option value={v.slug} key={v.slug}>{v.name}</option>)}
+                        </select>
+                      </label>}
+                      <div className="flex flex-wrap items-center gap-3">
+                        {guide && <a className="rounded-xl border border-cyan-400/30 px-3 py-2 text-xs font-semibold text-cyan-300 hover:bg-cyan-400/10" href={guide}>Docs</a>}
+                        {project.github && <a className="rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10" href={project.github + '/releases'}>Releases</a>}
                         {isMaintenance ? (
                           <div className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-amber-400/80 bg-amber-950/40 border border-amber-800/30 rounded-xl cursor-not-allowed select-none">
                             <AlertTriangle size={13} />
@@ -366,17 +342,9 @@ export default function Projects() {
                               </a>
                             )}
 
-                            {isPrivate ? (
-                              <span
-                                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-400 bg-slate-900/60 border border-white/5 rounded-xl cursor-default select-none"
-                                title="Source code is maintained in an internal private repository"
-                              >
-                                <Lock size={12} className="text-purple-400" />
-                                <span>Private Source</span>
-                              </span>
-                            ) : project.github ? (
+                            {project.github ? (
                               <a
-                                href={project.github}
+                                href={source}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-300 hover:text-white bg-slate-900/60 hover:bg-slate-800 border border-white/5 hover:border-white/15 rounded-xl transition-all duration-300"
@@ -399,7 +367,9 @@ export default function Projects() {
 
         {filteredProjects.length === 0 && (
           <div className="text-center py-16 text-slate-500">
-            <p>No projects found matching "{searchQuery}".</p>
+            <p>{!snapshot.lastSyncedAt
+              ? (isSyncing ? 'Checking public projects...' : 'Public projects are currently unavailable.')
+              : `No projects found matching "${searchQuery}".`}</p>
           </div>
         )}
 

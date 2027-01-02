@@ -11,41 +11,12 @@ import {
 import { useGitHubSync } from '../lib/githubSync';
 import { CardSpotlight } from './ui/CardSpotlight';
 
-interface EggSpec {
-  title: string;
-  tagline: string;
-  supported: string[];
-  features: string[];
-  command: string;
-}
-
-const EGG_SPECS: EggSpec[] = [
-  {
-    title: 'Minecraft-Eggs',
-    tagline: '18+ Server Types In One Universal Container',
-    supported: ['Vanilla', 'Paper', 'Purpur', 'Fabric', 'Forge', 'NeoForge', 'Velocity', 'Bedrock'],
-    features: ['Auto-Java selector (8-21)', 'Memory flag optimization (Aikar/ZGC)', 'Crash recovery handler'],
-    command: 'git clone https://github.com/PotenFYR-Studios/Minecraft-Eggs',
-  },
-  {
-    title: 'Prog-Language-Eggs',
-    tagline: '50+ Programming Languages Compiled & Executed',
-    supported: ['Node.js', 'Python', 'Java', 'Rust', 'Go', 'C/C++', 'PHP', 'Ruby', 'Bun', 'Zig'],
-    features: ['Multi-architecture (AMD64 / ARM64)', 'Pre-warmed runtime packages', 'Fly.io & K8s compatible'],
-    command: 'git clone https://github.com/PotenFYR-Studios/Prog-Language-Eggs',
-  },
-  {
-    title: 'Database-Eggs',
-    tagline: 'Universal Multi-Database Production Containers',
-    supported: ['PostgreSQL 14-17', 'MariaDB / MySQL', 'MongoDB', 'Redis 7', 'SQLite (WAL)'],
-    features: ['Automated database initialization', 'Persistent volume mapping', 'Panel SSL encryption'],
-    command: 'git clone https://github.com/PotenFYR-Studios/Database-Eggs',
-  },
-];
-
 export const HQVisualTelemetry: React.FC = () => {
   const { snapshot } = useGitHubSync();
   const [selectedEgg, setSelectedEgg] = useState(0);
+  const eggs = __CATALOG_DEFAULTS__.eggs.filter(egg =>
+    snapshot.repos.some(repo => egg.command.toLowerCase() === 'git clone ' + repo.url.toLowerCase()));
+  const activeEgg = eggs[selectedEgg] ?? eggs[0];
   const [copied, setCopied] = useState(false);
 
   const copyCommand = (cmd: string) => {
@@ -106,12 +77,12 @@ export const HQVisualTelemetry: React.FC = () => {
 
                 {/* Egg Selection Tabs */}
                 <div className="grid grid-cols-3 gap-2 mb-6">
-                  {EGG_SPECS.map((egg, idx) => (
+                  {eggs.map((egg, idx) => (
                     <button
                       key={egg.title}
                       onClick={() => setSelectedEgg(idx)}
                       className={`p-3 rounded-xl border text-left transition-all text-xs font-mono ${
-                        selectedEgg === idx
+                        activeEgg === egg
                           ? 'bg-cyan-950/80 border-cyan-500/50 text-cyan-300 shadow-md shadow-cyan-950/30'
                           : 'bg-slate-900/50 border-white/5 text-slate-400 hover:text-white hover:bg-slate-900'
                       }`}
@@ -123,9 +94,9 @@ export const HQVisualTelemetry: React.FC = () => {
                 </div>
 
                 {/* Active Egg Spec Breakdown */}
-                <div className="space-y-4 font-mono">
+                {activeEgg ? <div className="space-y-4 font-mono">
                   <div className="text-sm font-semibold text-white">
-                    {EGG_SPECS[selectedEgg].tagline}
+                    {activeEgg.tagline}
                   </div>
 
                   {/* Supported Badges Grid */}
@@ -134,7 +105,7 @@ export const HQVisualTelemetry: React.FC = () => {
                       Verified Environments
                     </div>
                     <div className="flex flex-wrap gap-1.5">
-                      {EGG_SPECS[selectedEgg].supported.map((item) => (
+                      {activeEgg.supported.map((item) => (
                         <span
                           key={item}
                           className="px-2.5 py-1 rounded-lg bg-slate-900 border border-white/10 text-slate-300 text-xs flex items-center gap-1.5"
@@ -152,7 +123,7 @@ export const HQVisualTelemetry: React.FC = () => {
                       Container Engineering
                     </div>
                     <ul className="space-y-1.5 text-xs text-slate-300">
-                      {EGG_SPECS[selectedEgg].features.map((feat) => (
+                      {activeEgg.features.map((feat) => (
                         <li key={feat} className="flex items-center gap-2">
                           <span className="text-cyan-400 font-bold">&gt;</span>
                           <span>{feat}</span>
@@ -160,20 +131,20 @@ export const HQVisualTelemetry: React.FC = () => {
                       ))}
                     </ul>
                   </div>
-                </div>
+                </div> : <p className="text-sm text-slate-400">No verified public eggs available.</p>}
               </div>
 
               {/* Command Quick Copy Bar */}
-              <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3 bg-slate-950/60 p-3 rounded-xl border border-white/5 font-mono text-xs">
-                <code className="text-cyan-300 truncate">{EGG_SPECS[selectedEgg].command}</code>
+              {activeEgg && <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3 bg-slate-950/60 p-3 rounded-xl border border-white/5 font-mono text-xs">
+                <code className="text-cyan-300 truncate">{activeEgg.command}</code>
                 <button
-                  onClick={() => copyCommand(EGG_SPECS[selectedEgg].command)}
+                  onClick={() => copyCommand(activeEgg.command)}
                   className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 shrink-0 text-xs transition-colors"
                 >
                   {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
                   <span>{copied ? 'Copied' : 'Clone'}</span>
                 </button>
-              </div>
+              </div>}
             </CardSpotlight>
           </div>
 
@@ -194,38 +165,22 @@ export const HQVisualTelemetry: React.FC = () => {
 
               {/* Graphic Bars for Modrinth */}
               <div className="space-y-3 font-mono text-xs">
-                {/* AuthCore */}
-                <div>
-                  <div className="flex justify-between text-slate-300 mb-1">
-                    <span className="font-semibold text-white">AuthCore (Fabric)</span>
-                    <span className="text-emerald-400 font-bold">1,994 DLs (96.9%)</span>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
-                    <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400 w-[96.9%]" />
-                  </div>
-                </div>
-
-                {/* Statfyr */}
-                <div>
-                  <div className="flex justify-between text-slate-300 mb-1">
-                    <span className="font-semibold text-white">Statfyr (Paper/Spigot)</span>
-                    <span className="text-cyan-400 font-bold">38 DLs (1.8%)</span>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
-                    <div className="h-full rounded-full bg-cyan-400 w-[15%]" />
-                  </div>
-                </div>
-
-                {/* OneJumpAllJump */}
-                <div>
-                  <div className="flex justify-between text-slate-300 mb-1">
-                    <span className="font-semibold text-white">OneJumpAllJump</span>
-                    <span className="text-blue-400 font-bold">26 DLs (1.3%)</span>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
-                    <div className="h-full rounded-full bg-blue-400 w-[10%]" />
-                  </div>
-                </div>
+                {Object.values(snapshot.modrinth).map(({ slug, downloads }) => {
+                  const project = __CATALOG_DEFAULTS__.projects.find(p => p.modrinthSlug === slug);
+                  if (!project) return null;
+                  const percent = snapshot.totalDownloads ? 100 * downloads / snapshot.totalDownloads : 0;
+                  return (
+                    <div key={slug}>
+                      <div className="flex justify-between text-slate-300 mb-1">
+                        <span className="font-semibold text-white">{project.name}</span>
+                        <span className="text-emerald-400 font-bold">{downloads.toLocaleString()} DLs ({percent.toFixed(1)}%)</span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
+                        <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400" style={{ width: percent + '%' }} />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
 
               <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-500 font-mono">

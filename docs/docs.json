@@ -1,0 +1,354 @@
+{
+  "$schema": "https://docs.potenfyr.in/docs.schema.json",
+  "category": "Discord & Web",
+  "logo": "assets/logo.png",
+  "pages": [
+    {
+      "slug": "overview",
+      "title": "PotenFYR Studios Website",
+      "summary": "The studio website lists public projects and reports GitHub activity and Modrinth downloads.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Run locally"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "bun install --frozen-lockfile\nbun run sync:github\nbun run dev"
+        },
+        {
+          "type": "heading",
+          "text": "How the catalog works"
+        },
+        {
+          "type": "paragraph",
+          "text": "The hourly Pages build refreshes project metrics. The browser checks public repository visibility before displaying projects. Language percentages count each listed repository once by its primary language."
+        },
+        {
+          "type": "note",
+          "text": "The local snapshot lives in .cache/syncedData.json. Keep generated data out of commits."
+        },
+        {
+          "type": "heading",
+          "text": "Check a change"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "bun run test\nbun run typecheck\nbun run build\nbun run check:links"
+        },
+        {
+          "type": "link",
+          "text": "Open the website",
+          "href": "https://potenfyr.in/"
+        },
+        {
+          "type": "heading",
+          "text": "Architecture"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Public GitHub repos",
+            "Docs catalog enrichment",
+            "Project cards"
+          ]
+        },
+        {
+          "type": "source",
+          "path": "src/lib/publicRepos.ts",
+          "text": "Explore the implementation"
+        },
+        {
+          "type": "heading",
+          "text": "Configuration"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Setting",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "PUBLIC_TTL",
+              "Maximum age of an accepted public snapshot in milliseconds."
+            ],
+            [
+              "docs/website.json",
+              "Supply the card summary, tags and featured preference."
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The catalog checks freshness against this limit in publicRepos.ts."
+        },
+        {
+          "type": "code",
+          "language": "ts",
+          "text": "export const PUBLIC_TTL = 15 * 60 * 1000;"
+        },
+        {
+          "type": "source",
+          "path": "vite.config.ts",
+          "text": "Configuration reference"
+        },
+        {
+          "type": "heading",
+          "text": "Verification"
+        },
+        {
+          "type": "details",
+          "title": "How do I check the result?",
+          "text": "Open Projects and search for a public repository. Check the card and its docs link after the catalog refresh."
+        },
+        {
+          "type": "heading",
+          "text": "Workflows"
+        },
+        {
+          "type": "source",
+          "path": ".github/workflows/ci.yml",
+          "text": "CI"
+        },
+        {
+          "type": "source",
+          "path": ".github/workflows/deploy.yml",
+          "text": "PotenFYR Auto-Sync & Build"
+        }
+      ]
+    },
+    {
+      "slug": "operator-guide",
+      "title": "Preview the public directory",
+      "summary": "Follow a first run, verify the result and diagnose a common failure in Studio Website.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Before you start"
+        },
+        {
+          "type": "paragraph",
+          "text": "Use Bun in the website checkout. Install locked dependencies and synchronize public GitHub metadata before starting Vite."
+        },
+        {
+          "type": "heading",
+          "text": "First run"
+        },
+        {
+          "type": "paragraph",
+          "text": "For a local docs integration, build the sibling docs repository and serve it at 127.0.0.1:4173. Use the VITE_LOCAL_DOCS command below in a POSIX shell instead of starting the regular dev server."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "bun install --frozen-lockfile\nbun run sync:github\nVITE_LOCAL_DOCS=1 bun run dev --host 127.0.0.1"
+        },
+        {
+          "type": "heading",
+          "text": "Check the result"
+        },
+        {
+          "type": "paragraph",
+          "text": "Open Projects, search a repository name and compare its icon, branch choices and Docs link against catalog.json. Follow Source and Releases to confirm they refer to the same project."
+        },
+        {
+          "type": "details",
+          "title": "The repository appears without documentation",
+          "text": "Check for a successful catalog request. Compare the exact GitHub URL and slug, then confirm the entry has pages. A private or missing repository cannot be added through JSON alone."
+        },
+        {
+          "type": "source",
+          "path": "vite.config.ts",
+          "text": "Configuration reference"
+        }
+      ]
+    },
+    {
+      "slug": "system-design",
+      "title": "Architecture and settings",
+      "summary": "Trace Studio Website through its implementation and identify the settings that change the result.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "How the parts fit together"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Public GitHub response",
+            "Visibility validation",
+            "Catalog match",
+            "Project directory"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The build plugin passes sanitized defaults to React. In the browser the current public list determines eligibility. Catalog enrichment matches repository URL and slug before attaching guides. The project picker changes source and guide destinations, while release history stays repository-wide."
+        },
+        {
+          "type": "heading",
+          "text": "Settings and behavior"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Control",
+            "What to check"
+          ],
+          "rows": [
+            [
+              "VITE_LOCAL_DOCS",
+              "Use 1 only on 127.0.0.1 for a local docs preview."
+            ],
+            [
+              "website.json.tags",
+              "Supply up to five distinct short tags for search."
+            ],
+            [
+              "website.json.featured",
+              "Set an explicit Boolean to override the curated preference."
+            ],
+            [
+              "SITE_DOMAIN",
+              "Review the domain resolver before changing canonical links."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Implementation map"
+        },
+        {
+          "type": "source",
+          "text": "Build-time snapshot defaults",
+          "path": "vite.config.ts"
+        },
+        {
+          "type": "source",
+          "text": "Refresh lifecycle",
+          "path": "src/lib/githubSync.ts"
+        },
+        {
+          "type": "source",
+          "text": "Public roster and catalog checks",
+          "path": "src/lib/publicRepos.ts"
+        },
+        {
+          "type": "source",
+          "text": "Search, branch picker and card actions",
+          "path": "src/components/Projects.tsx"
+        }
+      ]
+    },
+    {
+      "slug": "delivery-guide",
+      "title": "Tests and delivery",
+      "summary": "Run local checks and understand how changes to Studio Website reach users.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Local checks"
+        },
+        {
+          "type": "paragraph",
+          "text": "Run from the repository root in a clean checkout with the project toolchain installed."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "bun run test\nbun run lint\nbun run typecheck\nbunx vite build && bun scripts/prerender.ts\nbun run check:links"
+        },
+        {
+          "type": "paragraph",
+          "text": "Verify that missing, private and renamed entries do not leak cached project names or metrics. Review the prerendered directory and the page after client synchronization."
+        },
+        {
+          "type": "source",
+          "text": "Inspect the check or its implementation",
+          "path": "scripts/publicRepos.test.ts"
+        },
+        {
+          "type": "heading",
+          "text": "Automation triggers"
+        },
+        {
+          "type": "paragraph",
+          "text": "Pull requests exercise the CI gate. The deployment workflow also runs on a timer to synchronize current data. Check the resolved domain and prerendered links before comparing the deployed site with the local preview."
+        },
+        {
+          "type": "source",
+          "text": "CI",
+          "path": ".github/workflows/ci.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "Triggered by pull request · workflow dispatch."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Job",
+            "Requires",
+            "Selected steps or reusable workflow"
+          ],
+          "rows": [
+            [
+              "check",
+              "No prerequisite job",
+              "Typecheck / Build (no network sync) / Check links in the built site"
+            ]
+          ]
+        },
+        {
+          "type": "source",
+          "text": "PotenFYR Auto-Sync & Build",
+          "path": ".github/workflows/deploy.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "Triggered by push (branches master) · 15,45 * * * * UTC · workflow dispatch · repository dispatch (types refresh-site)."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Job",
+            "Requires",
+            "Selected steps or reusable workflow"
+          ],
+          "rows": [
+            [
+              "build-and-deploy",
+              "No prerequisite job",
+              "Build Web Application / Check links in the built site / Deploy to GitHub Pages"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Inspect a run"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Actions and match the branch and commit to the change you are checking.",
+            "Inspect the first failed job and its prerequisites. A skipped job may have a branch filter or a failed dependency.",
+            "For published artifacts, compare the revision and filename with the release or deployment record before distributing it."
+          ]
+        },
+        {
+          "type": "link",
+          "text": "View workflow runs",
+          "href": "https://github.com/PotenFYR-Studios/.web/actions"
+        },
+        {
+          "type": "link",
+          "text": "Browse release history",
+          "href": "https://github.com/PotenFYR-Studios/.web/releases"
+        }
+      ]
+    }
+  ]
+}

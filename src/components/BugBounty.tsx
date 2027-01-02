@@ -229,7 +229,7 @@ export const BugBounty: React.FC = () => {
               <span>Submit a Vulnerability Report</span>
             </h3>
             <p className="text-sm text-slate-400 leading-relaxed">
-              Discovered an issue in AuthCore, Statfyr, VigilFYR, FYRwall, universal container eggs, or our platforms? Email our desk at <span className="text-cyan-300 font-mono">support@potenfyr.in</span> with a reproducible PoC. Valid and worthy findings will be inducted into the Hall of Fame.
+              Discovered an issue in our Minecraft tools, security software, universal container eggs, or our platforms? Email our desk at <span className="text-cyan-300 font-mono">support@potenfyr.in</span> with a reproducible PoC. Valid and worthy findings will be inducted into the Hall of Fame.
             </p>
             <p className="text-xs font-mono text-amber-400/90">
               * Reminder: Non-monetary program. Recognition awarded when deemed worthy.

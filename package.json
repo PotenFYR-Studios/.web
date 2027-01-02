@@ -10,6 +10,7 @@
     "prebuild": "bun run sync:github",
     "sync:github": "bun run scripts/sync-github.ts",
     "domain:resolve": "bun run scripts/resolve-domain.ts",
+    "test": "bun test --preload ./scripts/catalogGate.ts ./scripts/publicRepos.test.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",

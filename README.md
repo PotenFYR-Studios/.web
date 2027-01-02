@@ -1,4 +1,6 @@
 <!-- markdownlint-disable -->
+<p align="center"><img src="docs/assets/logo.png" width="88" height="88" alt=".web logo"></p>
+
 <div align="center">
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:8b5cf6,50:ec4899,100:f97316&height=220&section=header&text=PotenFYR%20Studios&fontSize=48&fontColor=ffffff&fontAlignY=34&desc=Next-Gen%20Web%20Platform%20%C2%B7%20Vite%20%C2%B7%20React%20%C2%B7%20Bun&descSize=18&descAlignY=55&animation=twinkling" width="100%" alt="PotenFYR Studios banner"/>
@@ -14,6 +16,16 @@
 </div>
 
 ---
+
+<!-- walkthrough -->
+## Visual walkthrough
+
+Open the studio homepage and scroll to the searchable catalog of public projects.
+
+[![Homepage followed by project filters](docs/assets/walkthrough.gif)](https://docs.potenfyr.in/repo/web/)
+
+[1. Homepage](docs/assets/preview.png) · [2. Project filters](docs/assets/detail.png) · [Open documentation](https://docs.potenfyr.in/repo/web/)
+<!-- /walkthrough -->
 
 ## ⚡ Overview
 
@@ -40,7 +52,7 @@ The website is engineered for speed and immersion: powered by **Bun**, built wit
   [✓] Build Runtime     : Bun v1.4.0 (Vite Compilation in ~1.08s)
   [✓] Auto-Sync Engine  : GitHub REST API + Modrinth v2 API
   [✓] Cache Layer       : Stale-While-Revalidate (15m TTL LocalStorage)
-  [✓] Security Tooling  : VigilFYR · FYRwall · HBS-Tool
+  [✓] Security Tooling  : Agent security · Host firewalls · HBS-Tool
 ```
 
 ---
@@ -49,7 +61,7 @@ The website is engineered for speed and immersion: powered by **Bun**, built wit
 
 - 🔄 **Autonomous Auto-Sync Engine**:
   - Automatically fetches all public repositories, stargazers, forks, and release telemetry from the GitHub REST API.
-  - Queries Modrinth v2 API for verified live download counts (`AuthCore`: 2,000+, `Statfyr`, `OneJumpAllJump`).
+  - Queries Modrinth v2 API for download counts on verified public projects.
   - Safe 15-minute caching mechanism prevents unauthenticated rate limits.
   - Any future repository created under the organization automatically appears in the software catalog.
 - 💻 **Interactive Command Terminal**:
@@ -117,12 +129,11 @@ bun run sync:github
 
 ### Production Build & Typecheck
 
-```bash
-# Verify TypeScript types
-bun run typecheck
+Run `bun run test` for the offline catalog checks. Only Bun is required.
 
-# Pre-sync and build optimized production bundle
-bun run build
+```bash
+# With dependencies installed, stop before the networked build if either check fails
+bun run test && bun run typecheck && bun run build
 
 # Check every link in the built site (internal links must resolve; add --strict to fail on dead external links)
 bun run check:links
@@ -147,10 +158,10 @@ This site is deployed to **GitHub Pages** at:
 
 The automated deployment pipeline ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) handles:
 1. **Push to master**: Automatically builds, link-checks and deploys the production bundle to the `gh-pages` branch.
-2. **Scheduled 6-Hour Cron (`0 */6 * * *`)**: Rebuilds the site periodically to auto-sync new repositories, stars, and Modrinth download statistics without requiring manual commits.
+2. **Scheduled refresh (`15,45 * * * *`)**: Rebuilds the site periodically to auto-sync new repositories, stars, and Modrinth download statistics without requiring manual commits.
 3. **On demand from other repos**: `gh api repos/PotenFYR-Studios/.web/dispatches -f event_type=refresh-site` triggers a fresh sync and deploy.
 
-Pull requests run [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (lint, typecheck, build, link check) without deploying,
+Pull requests run [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (offline catalog tests, lint, typecheck, build, link check) without deploying,
 and [`.github/dependabot.yml`](.github/dependabot.yml) keeps `bun.lock` and the Actions versions up to date.
 
 ### Custom Domain Setup (Optional)
@@ -199,3 +210,9 @@ Built by **[PotenFYR Studios](https://github.com/PotenFYR-Studios)** · [potenfy
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:f97316,50:ec4899,100:8b5cf6&height=120&section=footer&text=Made%20with%20%E2%9D%A4%EF%B8%8F%20by%20PotenFYR%20Studios&fontSize=22&fontColor=ffffff&animation=twinkling" width="100%" alt="footer banner"/>
 
 </div>
+
+## Public catalog
+
+The twice-hourly Pages build and pushes to `master` refresh GitHub and Modrinth data. Run `bun run sync:github` locally to regenerate `.cache/syncedData.json`. The browser verifies public repositories before displaying projects. A missing or expired response clears the list. Language shares count each listed repository once by primary language.
+
+The site checks GitHub every five minutes while visible. The docs hub builds `https://docs.potenfyr.in/catalog.json` from public project guides. Matching entries add summaries, categories and guide links. Missing entries use the public GitHub description. The catalog cannot introduce repositories.

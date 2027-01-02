@@ -225,13 +225,13 @@ export const MinecraftServer = () => {
           className="mt-8 flex flex-wrap items-center justify-center gap-3"
         >
           <a
-            href="https://modrinth.com/mod/authcore"
+            href="https://modrinth.com/organization/potenfyr"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-300 hover:text-white bg-slate-900/70 hover:bg-slate-800 border border-white/10 hover:border-orange-400/40 rounded-xl transition-all duration-300"
           >
             <ExternalLink size={13} className="text-orange-400" />
-            AuthCore: the framework that guards this world
+            Explore our Minecraft projects on Modrinth
           </a>
         </motion.div>
       </div>

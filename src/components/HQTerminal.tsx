@@ -1,12 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Terminal as TerminalIcon, CornerDownLeft, ShieldCheck, CheckCircle2 } from 'lucide-react';
-import { useGitHubSync } from '../lib/githubSync';
+import { categorizeRepo, useGitHubSync } from '../lib/githubSync';
 import { buildIdeLinks } from '../lib/ideLinks';
 
 interface HistoryItem {
   command: string;
   output: React.ReactNode;
   time: string;
+  catalogTime?: string;
 }
 
 export const HQTerminal: React.FC = () => {
@@ -104,9 +105,9 @@ export const HQTerminal: React.FC = () => {
               <span className="font-bold">STATUS: ALL SYSTEMS OPERATIONAL</span>
             </div>
             <p>• Node: PotenFYR-Primary (Vite + React 18 + Bun)</p>
-            <p>• Public Repositories: {snapshot.repos.length} active</p>
+            <p>• Public Repositories: {snapshot.repos.length} listed</p>
             <p>• Modrinth Downloads: {snapshot.totalDownloads.toLocaleString()}+ verified</p>
-            <p>• Security Layer: VigilFYR agent guard-rails active</p>
+            <p>• Security Layer: Agent controls and host firewalls</p>
             <p>• Uptime: 99.99% across ecosystem nodes</p>
           </div>
         );
@@ -128,28 +129,26 @@ export const HQTerminal: React.FC = () => {
         );
         break;
 
-      case 'eggs':
+      case 'eggs': {
+        const eggs = snapshot.repos.filter(repo => categorizeRepo(repo) === 'Hosting Eggs');
         out = (
           <div className="space-y-1 font-mono text-xs text-slate-300">
-            <p className="text-indigo-400 font-bold">🥚 Universal Egg Ecosystem [One egg. Every panel]:</p>
-            <p>• <span className="text-white font-semibold">Minecraft-Eggs</span>: Vanilla, Paper, Fabric, Forge, NeoForge, Bedrock (18+ types)</p>
-            <p>• <span className="text-white font-semibold">Prog-Language-Eggs</span>: 50+ languages compiled inside container</p>
-            <p>• <span className="text-white font-semibold">Database-Eggs</span>: PostgreSQL, MariaDB, MongoDB, Redis multi-version</p>
-            <p className="text-cyan-300 text-[11px]">Panels: Pterodactyl, Pelican, Feather Panel, PufferPanel, Docker</p>
+            <p className="text-indigo-400 font-bold">Public hosting eggs</p>
+            {eggs.map(repo => <p key={repo.url}>{repo.name} {repo.description}</p>)}
+            {!eggs.length && <p>No verified public eggs available.</p>}
           </div>
         );
         break;
+      }
 
       case 'stack':
         out = (
           <div className="space-y-1 font-mono text-xs text-slate-300">
-            <p className="text-cyan-300 font-bold">Language & Architecture Breakdown:</p>
-            <div className="space-y-1 mt-1">
-              <div className="flex justify-between"><span>Java (Fabric & Spigot engines)</span><span className="text-amber-400 font-bold">54.7%</span></div>
-              <div className="flex justify-between"><span>Shell / Docker (Hosting Eggs)</span><span className="text-emerald-400 font-bold">39.7%</span></div>
-              <div className="flex justify-between"><span>TypeScript / React (Web & Bots)</span><span className="text-blue-400 font-bold">3.0%</span></div>
-              <div className="flex justify-between"><span>Python / Dockerfile</span><span className="text-indigo-400 font-bold">1.5%</span></div>
-            </div>
+            <p className="text-cyan-300 font-bold">Primary language by public repository</p>
+            {!snapshot.lastSyncedAt && <p>Waiting for public data…</p>}
+            {Object.entries(snapshot.languages).map(([name, share]) => (
+              <div key={name} className="flex justify-between"><span>{name}</span><span>{share}%</span></div>
+            ))}
           </div>
         );
         break;
@@ -159,7 +158,6 @@ export const HQTerminal: React.FC = () => {
         out = (
           <div className="font-mono text-xs text-cyan-300 space-y-1">
             <p>🔄 Initiated auto-sync with GitHub REST API & Modrinth v2 API...</p>
-            <p className="text-emerald-400">✔ Sync complete. Real-time metrics revalidated.</p>
           </div>
         );
         break;
@@ -230,7 +228,8 @@ export const HQTerminal: React.FC = () => {
         break;
     }
 
-    setHistory((prev) => [...prev, { command: cmd, output: out, time }]);
+    const catalogTime = ['stack', 'projects', 'status', 'open', 'bolt', 'eggs'].includes(mainCmd) ? snapshot.lastSyncedAt : undefined;
+    setHistory((prev) => [...prev, { command: cmd, output: out, time, catalogTime }]);
     setInput('');
   };
 
@@ -295,7 +294,7 @@ export const HQTerminal: React.FC = () => {
             ref={terminalBodyRef}
             className="p-5 max-h-[360px] overflow-y-auto space-y-4 text-sm text-left overscroll-contain"
           >
-            {history.map((item, idx) => (
+            {history.filter(item => item.catalogTime === undefined || item.catalogTime === snapshot.lastSyncedAt).map((item, idx) => (
               <div key={idx} className="space-y-1.5">
                 <div className="flex items-center gap-2 text-slate-400 text-xs">
                   <span className="text-cyan-400 font-bold">&gt;</span>

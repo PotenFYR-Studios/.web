@@ -46,9 +46,9 @@ export const HQTelemetry: React.FC = () => {
             <Radio size={12} className="text-cyan-400 animate-pulse" />
             <span>Telemetry:</span>
             <span className={lastSyncStatus === 'live' ? 'text-cyan-300 font-semibold' : 'text-slate-300'}>
-              {lastSyncStatus === 'live' ? 'Live GitHub Sync' : 'Cached Snapshot'}
+              {lastSyncStatus === 'live' ? 'Live GitHub Sync' : isSyncing ? 'Checking GitHub' : 'Catalog unavailable'}
             </span>
-            <span className="text-slate-500">({timeAgo})</span>
+            {snapshot.lastSyncedAt && <span className="text-slate-500">({timeAgo})</span>}
           </div>
         </div>
 

@@ -1,7 +1,7 @@
 name: CI
 
 # Pull-request gate: the same checks deploy.yml runs, without publishing.
-# Uses the committed src/data/syncedData.json, so it needs no network sync.
+# Starts without a generated catalog cache, so it needs no network sync.
 
 on:
   pull_request:
@@ -21,6 +21,9 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: oven-sh/setup-bun@v2
+
+      - name: Offline catalog tests
+        run: bun run test
 
       - name: Install dependencies
         run: bun install --frozen-lockfile

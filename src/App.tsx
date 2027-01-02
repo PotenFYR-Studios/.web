@@ -15,37 +15,41 @@ import Community from './components/Community';
 import SocialLinks from './components/SocialLinks';
 import Footer from './components/Footer';
 import { RepoNotificationToast } from './components/RepoNotificationToast';
-import { useGitHubSync } from './lib/githubSync';
+import { GitHubContext, useCatalogSync } from './lib/githubSync';
 
 function App() {
   useSmoothScroll();
-  const { notifications, dismissNotification } = useGitHubSync();
+  const sync = useCatalogSync();
+  const { notifications, dismissNotification, snapshot } = sync;
 
   return (
-    <ParallaxProvider>
-      <div className="bg-[#030712] text-white min-h-screen antialiased selection:bg-cyan-500/30 selection:text-white">
-        <Navbar />
-        <main>
-          <Hero />
-          <HQTelemetry />
-          <About />
-          <Projects />
-          <MinecraftServer />
-          <HQVisualTelemetry />
-          <TechStack />
-          <Services />
-          <HQTerminal />
-          <BugBounty />
-          <Community />
-          <SocialLinks />
-        </main>
-        <Footer />
-        <RepoNotificationToast
-          notifications={notifications}
-          onDismiss={dismissNotification}
-        />
-      </div>
-    </ParallaxProvider>
+    <GitHubContext.Provider value={sync}>
+      <ParallaxProvider>
+        <div className="bg-[#030712] text-white min-h-screen antialiased selection:bg-cyan-500/30 selection:text-white">
+          <Navbar />
+          <main>
+            <Hero />
+            <Projects />
+            <HQTelemetry />
+            <About />
+            <MinecraftServer />
+            <HQVisualTelemetry />
+            <TechStack />
+            <Services />
+            <HQTerminal />
+            <BugBounty />
+            <Community />
+            <SocialLinks />
+          </main>
+          <Footer />
+          <RepoNotificationToast
+            key={snapshot.lastSyncedAt}
+            notifications={notifications}
+            onDismiss={dismissNotification}
+          />
+        </div>
+      </ParallaxProvider>
+    </GitHubContext.Provider>
   );
 }
 

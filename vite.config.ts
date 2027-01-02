@@ -1,3 +1,4 @@
+import { clientDefaults } from './scripts/catalogDefaults.ts';
 import { defineConfig, type PluginOption } from 'vite';
 import react from '@vitejs/plugin-react';
 import { existsSync, readFileSync } from 'node:fs';
@@ -23,11 +24,18 @@ function mcServerStatusPlugin(): PluginOption {
       // keep default
     }
   }
+  let raw = '';
+  try {
+    raw = readFileSync(new URL('./.cache/syncedData.json', import.meta.url), 'utf8');
+  } catch {
+    // A clean checkout can start without a snapshot.
+  }
   return {
     name: 'mc-server-status',
     config() {
       return {
         define: {
+          __CATALOG_DEFAULTS__: JSON.stringify(clientDefaults(raw)),
           __MC_SERVER_STATUS__: JSON.stringify(status),
         },
       };

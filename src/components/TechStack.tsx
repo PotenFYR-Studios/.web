@@ -112,13 +112,7 @@ const outerTechs = [
   { name: 'PostgreSQL', color: '#336791' },
 ];
 
-const languageMix = [
-  { name: 'Java', share: 54.7, color: '#ED8B00', desc: 'Fabric mods & Spigot/Paper server plugins' },
-  { name: 'Shell / Bash', share: 39.7, color: '#89E051', desc: 'Universal hosting eggs & automation scripts' },
-  { name: 'TypeScript', share: 3.0, color: '#3178C6', desc: 'Web apps, APIs & Discord automation' },
-  { name: 'Dockerfile', share: 1.1, color: '#2496ED', desc: 'Multi-arch OCI container images' },
-  { name: 'Python / Other', share: 1.5, color: '#A855F7', desc: 'Micro-services & CI verification' },
-];
+const colors = ['#7dd3fc', '#89E051', '#c4b5fd', '#fb923c', '#f9a8d4', '#5eead4'];
 
 export default function TechStack() {
   const [ref, inView] = useInView({
@@ -221,37 +215,37 @@ export default function TechStack() {
               <div>
                 <h3 className="text-lg font-bold text-white tracking-tight flex items-center gap-2">
                   <Terminal size={16} className="text-cyan-400" />
-                  <span>Language Distribution</span>
+                  <span>Primary languages</span>
                 </h3>
                 <p className="text-xs text-slate-400">Across {snapshot.repos.length} PotenFYR public repositories</p>
               </div>
               <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-950/60 text-cyan-400 border border-cyan-800/40">
-                LIVE METRICS
+                {snapshot.lastSyncedAt ? 'LIVE' : 'PENDING'}
               </span>
             </div>
 
             {/* Language Share Breakdown List */}
             <div className="space-y-4">
-              {languageMix.map((item) => (
-                <div key={item.name} className="space-y-1.5">
+              {Object.entries(snapshot.languages).map(([name, share], index) => (
+                <div key={name} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
-                      <span className="font-semibold text-white">{item.name}</span>
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: colors[index % colors.length] }} />
+                      <span className="font-semibold text-white">{name}</span>
                     </div>
-                    <span className="font-mono font-bold text-slate-300">{item.share}%</span>
+                    <span className="font-mono font-bold text-slate-300">{share}%</span>
                   </div>
 
                   {/* Progress bar */}
                   <div className="w-full h-1.5 rounded-full bg-slate-800/80 overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-1000"
-                      style={{ width: `${item.share}%`, backgroundColor: item.color }}
+                      style={{ width: `${share}%`, backgroundColor: colors[index % colors.length] }}
                     />
                   </div>
 
                   <p className="text-[11px] text-slate-400 font-normal leading-tight">
-                    {item.desc}
+                    {snapshot.repos.filter(r => (r.language || 'Unspecified') === name).map(r => r.name).join(', ')}
                   </p>
                 </div>
               ))}
@@ -259,8 +253,8 @@ export default function TechStack() {
 
             {/* Footnote badge */}
             <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-500 font-mono">
-              <span>Source: GitHub API & OCI Specs</span>
-              <span className="text-emerald-400">VERIFIED</span>
+              <span>GitHub · Share of repositories</span>
+
             </div>
 
           </div>

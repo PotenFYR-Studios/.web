@@ -2,19 +2,9 @@
 
 > PotenFYR Studios builds open-source security and developer infrastructure: universal hosting container eggs, Minecraft authentication and analytics frameworks, API security tooling, and Discord integrations. Everything is free to fork, modify, and use under Apache-2.0 with the Commons Clause (the software itself may not be sold as a product).
 
-## Flagship projects
+## Public projects
 
-- [AuthCore](https://docs.potenfyr.in/#/repo/authcore): server-side authentication and session-defense framework for Minecraft servers. One codebase for Fabric, Forge and NeoForge, Minecraft 1.16 to 26.x+. Repo: https://github.com/PotenFYR-Studios/AuthCore
-- [Minecraft-Eggs](https://github.com/PotenFYR-Studios/Minecraft-Eggs): universal Minecraft egg for Pterodactyl, Pelican and Feather panels - Vanilla, Paper, Purpur, Fabric, Forge, Velocity, Bedrock and 18+ server types.
-- [Database-Eggs](https://github.com/PotenFYR-Studios/Database-Eggs): one egg, every database. 50+ engines (MariaDB, PostgreSQL, MongoDB, Redis, ClickHouse and more) for every panel and version.
-- [Prog-Language-Eggs](https://github.com/PotenFYR-Studios/Prog-Language-Eggs): run 50+ programming languages in one container egg on any panel.
-- [VigilFYR](https://github.com/PotenFYR-Studios/VigilFYR): local guard for AI coding agents that blocks reads, writes, searches and commands touching sensitive areas.
-- [discord-botlists](https://github.com/PotenFYR-Studios/discord-botlists): zero-dependency TypeScript SDK to post stats to 30+ Discord botlists, receive realtime vote webhooks, and parse any botlist API. Docs: https://docs.potenfyr.in/#/repo/discord-botlists
-- [PotenFYR Nest](https://github.com/PotenFYR-Studios/potenfyr-nest): official catalog of every PotenFYR Studios multi egg, auto-synced from GitHub.
-
-- [FYRwall](https://github.com/PotenFYR-Studios/FYRwall): clean GUI over UFW and iptables: no root web server, no shell interpolation, and every firewall mutation ships a restore point and rollback path.
-- [VigilFYR](https://github.com/PotenFYR-Studios/VigilFYR): local guard for AI coding agents, sits between your agent and the filesystem and blocks reads, writes, searches and commands that touch sensitive areas.
-- [Shell-Eggs](https://github.com/PotenFYR-Studios/Shell-Eggs): host any shell (incoming, tunneled, reversed, encrypted, covert, web, debug) from one panel egg.
+- [Current public repository directory](https://github.com/orgs/PotenFYR-Studios/repositories)
 
 ## Open in AI IDEs
 
